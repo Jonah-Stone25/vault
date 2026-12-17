@@ -9,7 +9,7 @@ if (x = 0)
     std::cout << "zero";
 else
     std::cout << "not zero";
-
+//test changes part 2
 
 if (8 <= len <= 11)
 
