@@ -1,5 +1,10 @@
 #include <iostream>
 #include <string>
+#include <cctype>
+
+ const std::size_t kMinLength = 8;
+const std::size_t kGoodLength = 12;
+const std::size_t kGreatLength = 16;
 
 struct CharStats {
     std::size_t length = 0;
@@ -9,7 +14,7 @@ struct CharStats {
     int symbols = 0;
 };
 
-bool is_Common(const std::string& password, const std::string& username);
+bool is_common(const std::string& password);
 //password or 123456
 CharStats analyze(const std::string& pw);
 //count each kind of character
@@ -29,24 +34,24 @@ int main() {
     std::cout << "Password (Enter to quit): ";
     while (std::getline(std::cin, password) && !password.empty()) {
         //Length: 11  lower: 6  upper: 1  digits: 3  symbols: 1 - Score: 5/7 (Fair)
-    
-        const std::size_t plength = password.size();
-        const std::size_t kMinLength = 8;
-        const std::size_t kGoodLength = 12;
 
-        if (is_Common(password, username)) {
+        if (is_common(password)) {
             std::cout << "Rejected: too common" << '\n';
-        }
+        } else if (password == username) {
+            std:: cout << "Rejected: same as username\n";
+        } else {
+            const CharStats stats = analyze(password);
 
-        std::cout << "Length: " << plength << ' ';
-        std::cout << " lower: " << analyze(password).lower << ' ';
-        std::cout << " upper: " << analyze(password).upper << ' ';
-        std::cout << " digits: " << analyze(password).digits << ' ';
-        std::cout << " symbols: " << analyze(password).symbols << '\n';
-        std::cout << "Score: " << score(analyze(password)) << "/7 ";
-        std::cout << "(" << label(analyze(password)) << ")" << '\n';
+            std::cout << "Length: " << stats.length << ' ';
+            std::cout << " lower: " << stats.lower << ' ';
+            std::cout << " upper: " << stats.upper << ' ';
+            std::cout << " digits: " << stats.digits << ' ';
+            std::cout << " symbols: " << stats.symbols << '\n';
+            std::cout << "Score: " << score(stats) << "/7 ";
+            std::cout << "(" << label(stats) << ")" << '\n';
+        }
     
-    std::cout << "Password (Enter to quit): ";
+        std::cout << "Password (Enter to quit): ";
     }
     std::cout << "Bye." << '\n';
 
@@ -54,8 +59,8 @@ int main() {
 }
 
 
-bool is_Common(const std::string& password, const std::string& username) {
-    if (password == "123456" || password == "password" || password == username) {
+bool is_common(const std::string& password) {
+    if (password == "123456" || password == "password") {
         return true;
     }
     return false;
@@ -63,6 +68,7 @@ bool is_Common(const std::string& password, const std::string& username) {
 
 CharStats analyze(const std::string& pw) {
     CharStats s;
+    s.length = pw.size();
 
     for (std::size_t i = 0; i < pw.size(); ++i) {
         if (std::islower(static_cast<unsigned char>(pw[i]))) {
@@ -79,45 +85,44 @@ CharStats analyze(const std::string& pw) {
 }
 
 int score(const CharStats& s) {
-    CharStats score = s;
     int totalScore = 0;
-    std::size_t oneScore = 8;
-    std::size_t twoScore = 12;
-    std::size_t threeScore = 16;
 
-    if (score.length >= oneScore) {
+    if (s.length >= kMinLength) {
         ++totalScore;
-        if (score.length >= twoScore) {
+        if (s.length >= kGoodLength) {
             ++totalScore;
-            if (score.length >= threeScore)
+            if (s.length >= kGreatLength) {
                 ++totalScore;
+            }
         }
     }
-    if (score.lower >= 1) 
+    if (s.lower >= 1) 
         ++totalScore;
-    if (score.upper >= 1)
+    if (s.upper >= 1)
         ++totalScore;
-    if (score.digits >= 1)
+    if (s.digits >= 1)
         ++totalScore;
-    if (score.symbols >= 1)
+    if (s.symbols >= 1)
         ++totalScore;
 
     return totalScore;
  }
 
 std::string label(const CharStats& s) {
-    int totalScore = score(s);
-    if (totalScore <= 2) {
-        return "Very Weak";
-    } else if (totalScore <= 4) {
+
+    if (s.length < kMinLength)
+        return "Very weak";
+    
+    int total = score(s);
+    if (total <=2) {
+        return "Very weak";
+    } else if (total <= 4) {
         return "Weak";
-    } else if (totalScore <= 5) {
+    } else if (total <= 5) {
         return "Fair";
-    } else if (totalScore <= 6) {
+    } else if (total <= 6) {
         return "Strong";
     } else {
-        return "Very Strong";
+        return "Very strong";
     }
-
-return 0;
 }
