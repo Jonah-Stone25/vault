@@ -3,8 +3,8 @@
 
 int main () {
 
-    char n;
-    int x = 2;
+    char n = 3;
+    int x = 3;
 
     switch (n) {
         case 1:
