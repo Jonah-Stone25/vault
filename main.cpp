@@ -1,10 +1,29 @@
 #include <iostream>
 #include <string>
 #include <cctype>
+#include <random>
+#include <algorithm>
+#include <vector>
 
- const std::size_t kMinLength = 8;
+const std::size_t kMinLength = 8;
 const std::size_t kGoodLength = 12;
 const std::size_t kGreatLength = 16;
+const std::size_t kMaxGenLength = 64;
+
+const std::string kLower = "abcdefghijklmnopqrstuvwxyz";
+const std::string kUpper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const std::string kDigits = "0123456789";
+const std::string kSymbols = "!#$%&*+-=?@^_";
+
+enum class Choice { Check, Generate, History, Quit, Invalid };
+enum class Source { Checked, Generated };
+
+struct HistoryEntry {
+    std::string masked;
+    int score = 0;
+    std::string label;
+    Source source = Source::Checked;
+};
 
 struct CharStats {
     std::size_t length = 0;
@@ -15,13 +34,20 @@ struct CharStats {
 };
 
 bool is_common(const std::string& password);
-//password or 123456
 CharStats analyze(const std::string& pw);
-//count each kind of character
 int score(const CharStats& s);
-//rates 0 to 7
 std::string label(const CharStats& s);
-//very week ... very strong
+
+Choice parse_choice(const std::string& line);
+bool parse_size(const std::string& text, std::size_t& out);
+char pick(const std::string& pool, std::random_device& rng);
+std::string generate(std::size_t length, bool use_symbols, std::random_device& rng);
+std::string mask(const std::string& pw);
+std::string to_string(Source s);
+void print_report(const std::string& pw, std::vector<HistoryEntry>& history, Source source);
+void check_password(const std::string& username, std::vector<HistoryEntry>& history);
+void generate_password(std::random_device& rng, std::vector<HistoryEntry>& history);
+void show_history(const std::vector<HistoryEntry>& history);
 
 int main() {
 
